@@ -330,9 +330,41 @@ Primero creamos un método llamado “avfollfr”, el cual recibirá como parám
 }
 ```
 Ahora ya pasaremos a la creación de nuestro resultado esperado, utilizando las funciones y métodos definidas anteriormente.
-A nuestro valor “values” le aplicamos un método “map” en el cual lo transformaremos a una lista de tuplas de 3 elementos, los cuales será “fromUser”, “userFollowersCount”, “userFriendsCount”. A estas tuplas les aplicaremos el método “groupBy” al primer parámetro de la tupla, es decir a los usuarios. El resultado de este método, como ya sabemos por resultados anteriores es un mapa que tendrá como clave el nombre del usuario, al cual le aplicaremos un método “map” para ya formar nuestro resultado final.
-El mapa creará una tupla de 5 elementos de los cuales: el primero será la clave del mapa, es decir, el nombre del usuario; el segundo será el valor de la función “avfollfr” enviándole como parámetro el valor del mapa y el dato “true”, lo cual como ya sabemos, nos retornara el promedio del segundo valor de nuestra tupla de 3 elementos, es decir, nos dará el promedio de los seguidores del usuario; el tercer elemento será igual el valor del mapa, pero esta vez acompañado del dato “false”, lo cual nos retornara el promedio de los amigos del usuario, siguiendo el proceso y mencionado; el cuarto elemento se generara a partir del valor “textclass”, que fue definido en un inicio; del cual extraeremos el valor por medio de “get” de la clave de nuestro mapa y del dato “false”, el cual como ya sabemos, almacena el número de tweets originales de cada usuario, y además se le aplica el método “getOrElse” para que retorne cero en caso de que no exista un usuario en nuestro valor “textclass”, lo que es completamente normal, pues no todos los usuarios son activos en tweets y retweets; el cuarto elemento será semejante al segundo, pero se acompañara a cada clave del mapa con el dato “true” para que así extraiga el número de retweets que este usuario realizo, y así mismo, devuelva un cero si no escribió ninguno. Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.  Véase en la ilustración 11.
-![comportamiento](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/compor.png)
-10.	Cuántas veces se ha mencionado a un usuario
+
+A nuestro valor “values” le aplicamos un método ```.map``` en el cual lo transformaremos a una lista de tuplas de 3 elementos, los cuales será “fromUser”, “userFollowersCount”, “userFriendsCount”. A estas tuplas les aplicaremos el método ```.groupBy()``` al primer parámetro de la tupla, es decir a los usuarios. El resultado de este método, como ya sabemos por resultados anteriores es un mapa que tendrá como clave el nombre del usuario
+```scala
+ val usuarios = values.map(tw => (tw.fromUser, tw.userFollowersCount.toInt, tw.userFriendsCount.toInt))
+  .groupBy(_._1)
+```
+Ahora le aplicaremos nuevamente un método ```.map``` para ya formar nuestro resultado final.El mapa creará una tupla de 5 elementos de los cuales:
+* El primero será la clave del mapa, es decir, el nombre del usuario
+```scala
+ kv._1
+```
+* El segundo será el valor de la función “avfollfr” enviándole como parámetro el valor del mapa y el dato “true”, lo cual como ya sabemos, nos retornara el promedio del segundo valor de nuestra tupla de 3 elementos, es decir, nos dará el promedio de los seguidores del usuario
+```scala
+ avfollfr(kv._2, true)
+```
+* El tercer elemento será igual el valor del mapa, pero esta vez acompañado del dato “false”, lo cual nos retornara el promedio de los amigos del usuario, siguiendo el proceso y mencionado
+```scala
+ avfollfr(kv._2, false)
+```
+* El cuarto elemento se generara a partir del valor “textclass”, que fue definido en un inicio; del cual extraeremos el valor por medio de “get” de la clave de nuestro mapa y del dato “false”, el cual como ya sabemos, almacena el número de tweets originales de cada usuario, y además se le aplica el método “getOrElse” para que retorne cero en caso de que no exista un usuario en nuestro valor “textclass”, lo que es completamente normal, pues no todos los usuarios son activos en tweets y retweets
+```scala
+ textclass.get((kv._1, false)).getOrElse(0)
+```
+* El cuarto elemento será semejante al cuarto, pero se acompañara a cada clave del mapa con el dato “true” para que así extraiga el número de retweets que este usuario realizo, y así mismo, devuelva un cero si no escribió ninguno.
+```scala
+ textclass.get((kv._1, true)).getOrElse(0)
+```
+Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados. 
+```scala
+ val outUsuarios = java.io.File.createTempFile("usuarios.csv", "csv")
+ val writeUsuarios = outUsuarios.asCsvWriter[(String, Int, Int, Int, Int)](rfc.withHeader("Usuario", "Seguidores",
+      "Seguidos", "nroTweets", "nroReTweets") )
+ usuarios.foreach(writeUsuarios.write(_))
+ writeUsuarios.close()
+```
+10.	**Cuántas veces se ha mencionado a un usuario**
+
 El procedimiento para este caso es, hasta cierto punto, similar a la distribución de menciones; aquí igual utilizamos un “flatMap”, leemos el dato como Json y extraemos el objeto “user-mentions” y le aplicamos un “arr”, pero aquí ya no utilizamos el método “length”, sino en cambio utilizamos un nuevo “map” para realizar otra extracción usando el método “obj” de “text”, el cual representa la cadena escrita en la mención, es decir el usuario mencionado. Ahora si procedemos a agrupar y sacar el número de veces que se repitió cada mención de la misma forma que hemos venido haciendo, es decir aplicando un “groupBy” y un “match”, pero además, para un mejor manejo de los datos, descartaremos aquellos que han sido mencionados menos de 70 veces, pues es un número muy pequeño en referencia a las demás; esto lo realizaremos por medio del método “filter” considerando aquellos valores(el segundo elemento del mapa) que sean mayores a 70. Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
-![usuario mencion](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/mencionusu.png)
