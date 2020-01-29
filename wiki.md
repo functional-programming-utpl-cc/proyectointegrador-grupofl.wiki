@@ -206,11 +206,45 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  writeMentions.close()
 ```
 6.	Distribución de URLs
-Se procede de la misma manera que los dos enunciados anteriores, las diferencias son únicamente el nombre del valor en el que se almacenara el resultado y el objeto a extraerse de los datos Json que en este caso es “urls” para obtener así el número de urls que existen en el texto de cada tweet. Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
-![url](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/urls.png)
-7.	Distribución de media
-Para esta distribución en particular se debe proceder de una manera un tanto diferente, pues no todos los datos de cada tweet poseen el objeto “media” que es de nuestro interés ahora. Por tanto, si intentamos trabajar de la forma anterior nos saltaría un error puesto que el objeto “media” que se extraería no existiría en muchos casos, para evitar esto procederemos haciendo un manejo de excepciones, el cual lo realizaremos mediante un Try, que representa un cálculo que puede devolver una excepción (Failure) o un valor correcto (Success). Primero definimos un método llamado “excep”, el cual recibirá como parámetro un tweet, este método hará dentro de un Try{} la lectura de los datos Json, la extracción del objeto(“media”), la transformación a array(.arr) y finalmente nos dejara con el tamaño de ese arreglo(.length), que era lo que hacíamos antes en el método map; y nos devolverá datos Success() con numero de objetos media que tenía el tweet o Failure() en caso de que el tweet no haya tenido dicho objeto. Luego ya definimos nuestro valor (distribucionMedia)  en el que se almacenara nuestro resultado final, como en los anteriores casos de distribución, aplicamos un método map al valor “values”, ya cada elemento de values lo mandamos al método excep, que en caso de existir el objeto “media” nos retornara el número de objetos media que posee el tweet (igual que lo vimos en los anteriores ejemplos de distribución) pero dentro de un Success; en el caso de que no haya existido el objeto “media” nos retornara un Failure que contendrá la excepción que lanzo al no encontrar el objeto. Por lo tanto hasta ese momento tendríamos una lista de Success y Failure, por lo cual a cada uno de esos datos le aplicaremos la sentencia “match” y de esta forma, en caso de ser Success(case Success( ) ) nos devuelva el valor que contiene, y en caso de ser   Failure( case Failure( ) ) nos devuelva cero, asumiendo que, si no existía el objeto media, es porque no contenía ningún elemento de media, es decir que el número de objetos media es cero. Gracias a esto obtendremos una estructura igual a la de las anteriores distribuciones Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
-![](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/mediac.png)
+Se procede de la misma manera que los dos enunciados anteriores, las diferencias son únicamente el nombre del valor en el que se almacenara el resultado y el objeto a extraerse de los datos Json que en este caso es “urls” para obtener así el número de urls que existen en el texto de cada tweet.
+```scala
+ val distribucionUrls = values.map(tweet => ujson.read(tweet.entitiesStr).obj("urls").arr.length).groupBy(identity).
+  map({case (k, v) => (k, v.length)})
+```
+Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
+```scala
+ val outDistribucionUrls = java.io.File.createTempFile("nroUrls.csv", "csv")
+ val writeDistribucionUrls = outDistribucionUrls.asCsvWriter[(Int, Int)](rfc.withHeader("nroUrls", "nroTweets") )
+ distribucionUrls.foreach(writeDistribucionUrls.write(_) )
+ writeDistribucionUrls.close()
+```
+7.	**Distribución de media**
+
+Para esta distribución en particular se debe proceder de una manera un tanto diferente, pues no todos los datos de cada tweet poseen el objeto “media” que es de nuestro interés ahora. Por tanto, si intentamos trabajar de la forma anterior nos saltaría un error puesto que el objeto “media” que se extraería no existiría en muchos casos, para evitar esto procederemos haciendo un manejo de excepciones.
+
+Las excepciones las trataremos mediante un Try, que representa un cálculo que puede devolver una excepción (Failure) o un valor correcto (Success). 
+
+Primero definimos un método llamado “excep”, el cual recibirá como parámetro un tweet, este método hará dentro de un Try{} la lectura de los datos Json, la extracción del objeto(“media”), la transformación a array(.arr) y finalmente nos dejara con el tamaño de ese arreglo(.length), que era lo que hacíamos antes en el primer método ```.map```
+```scala
+ def excep(t: Tweet) = Try{ ujson.read(t.entitiesStr).obj("media").arr.length}
+```
+Esto nos devolverá datos Success() con el número de objetos media que tenía el tweet o Failure() en caso de que el tweet no haya tenido dicho objeto. 
+
+Luego ya definimos nuestro valor (distribucionMedia)  en el que se almacenara nuestro resultado final, como en los anteriores casos de distribución, aplicamos un método map al valor “values”, ya cada elemento de values lo mandamos al método ```excep```, que en caso de existir el objeto “media” nos retornara el número de objetos media que posee el tweet (igual que lo vimos en los anteriores ejemplos de distribución) pero dentro de un Success; en el caso de que no haya existido el objeto “media” nos retornara un Failure que contendrá la excepción que lanzo al no encontrar el objeto.
+
+Por lo tanto hasta ese momento tendríamos una lista de Success y Failure, entonces a cada uno de esos datos le aplicaremos la sentencia “match” y de esta forma, en caso de ser Success(case Success( ) ) nos devuelva el valor que contiene, y en caso de ser   Failure( case Failure( ) ) nos devuelva cero, asumiendo que, si no existía el objeto media, es porque no contenía ningún elemento de media. Gracias a esto obtendremos una estructura igual a la de las anteriores distribuciones y a partir de aquí utilizaremos las mismas sentencias anteriores.
+```scala
+ val distribucionMedia = 
+  values.map(tweet => excep(tweet) match{case Success(v) => v case Failure(e) => 0}).groupBy(identity).
+  map({case (k, v) => (k, v.length)})
+```
+Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando los nombres y encabezados.
+```scala
+ val outDistribucionMedia = java.io.File.createTempFile("distribucionMedia.csv", "csv")
+ val writeDistribucionMedia = outDistribucionMedia.asCsvWriter[(Int, Int)](rfc.withHeader("nroMedia", "nroTweets") )
+ distribucionMedia.foreach(writeDistribucionMedia.write(_) )
+ writeDistribucionMedia.close()
+```
 8.	¿Existe una correlación entre el número de amigos y la cantidad de seguidores?
 Para realizar este apartado utilizaremos la correlación de Pearson. Primero debemos generar una estructura de datos conveniente, por medio del método map, en el cual de cada elemento tweet extraeremos los números de seguidores y de amigos en una tupla en el que cada uno de sus elementos será de tipo Double, la cual debe estar entre paréntesis y separar un elemento de otro por medio de comas; estos datos representan entonces, el número de seguidores y seguidos que poseía el usuario al momento de realizar la publicación de cada tweet, y llamaremos a esta lista “tabla”. Para fines prácticos desglosamos el procedimiento de obtención de la correlación en varias funciones. La función “x” recibirá una lista de tuplas de 2 elementos de tipo Double, a la cual le aplicará un map, extrayendo el primer elemento de cada tupa y así, retornar una lista de elementos tipo Double; que si le aplicamos a nuestro valor “tabla” solo contendrá a los seguidores. La siguiente función “y” es similar a “x” con la diferencia de que extrae el segundo elemento de cada tupla, que siendo aplicada al valor “tabla” nos devolverá una lista que contendrá solo a los amigos.
 Definiremos una función “sumxy” que nos permitirá realizar un cálculo especifico, que corresponde a la sumatoria del producto entre cada número de seguidores y amigos que posee un usuario; para ello la función debe recibir como parámetro una lista te tuplas de 2 elementos de tipo Double y aplicarle un map en el que cada elemento 1 de la tupla se multiplique con el elemento 2, formando así una lista de tipo Double para luego aplicarle la función “sum” y así obtener un Double que corresponderá al cálculo correspondiente. 
