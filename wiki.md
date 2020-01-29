@@ -179,10 +179,8 @@ Finalmente procedemos a crear un archivo temporal con el resultado, de la misma 
 Para resolver este apartado nos centraremos en la última columna de nuestros datos(entitiesStr), pues la información necesaria se encuentra en el Json de cada tweet.
 
 Para esto utilizaremos un método ```.map```, en el cual  leeremos los datos guardados en “entitiesStr” de nuestro “case class” con el método ```ujson.read()``` para poder navegar en el formato Json, y así extraeremos el objeto “hashtags” que consta en la estructura con el método ```.obj()```, para luego aplicar un ```.arr``` y tratarlo como un arreglo y poder sacar el tamaño con ```.length```; y de esta forma obtener el número de objetos hashtag que posee cada tweet.
-```scala
- values.map(tweet => ujson.read(tweet.entitiesStr).obj("hashtags").arr.length)
-```
-Seguido de esto aplicaremos un groupBy como en los casos anteriores, y así agruparlos de acuerdo con el número de hashtags que tiene cada tweet en su texto, luego contaremos los elementos de cada agrupamiento mediante un case y todo esto almacenaremos en un valor, siendo este nuestro resultado:
+
+Seguido de esto aplicaremos un ```.groupBy()``` como en los casos anteriores, y así agruparlos de acuerdo con el número de hashtags que tiene cada tweet en su texto, luego contaremos los elementos de cada agrupamiento mediante un case y todo esto almacenaremos en un valor, siendo este nuestro resultado:
 ```scala
  val hashtag= values.map(tweet => ujson.read(tweet.entitiesStr).obj("hashtags").arr.length).groupBy(identity).
   map({case (k, v) => (k, v.length)})
@@ -194,9 +192,19 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  hashtag.foreach(writertag.write(_) )
  writertag.close()
 ```
-5.	Distribución de menciones
-Para encontrar la distribución de las menciones en los tweets se procede de la misma forma que el enunciado anterior, puesto que esta información también se encuentra en los datos del Json de cada tweet. El código es muy parecido, con la diferencia de que el objeto a extraerse de los Json no es “hashtags” si no “user_mentions” así extraeríamos el número de menciones que posee cada tweet en su texto. Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
-![](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/mencionc.png)
+5.	**Distribución de menciones**
+Para encontrar la distribución de las menciones en los tweets se procede de la misma forma que el enunciado anterior, puesto que esta información también se encuentra en los datos del Json de cada tweet. El código es muy parecido, con la diferencia de que el objeto a extraerse de los Json no es “hashtags” si no “user_mentions” así extraeríamos el número de menciones que posee cada tweet en su texto.
+```scala
+ val mentions = values.map(tweet => ujson.read(tweet.entitiesStr).obj("user_mentions").arr.length).groupBy(identity).
+  map({case (k, v) => (k, v.length)})
+```
+Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
+```scala
+ val outMentions = java.io.File.createTempFile("nroMentions.csv", "csv")
+ val writeMentions = outMentions.asCsvWriter[(Int, Int)](rfc.withHeader("nroMentions", "nroTweets") )
+ mentions.foreach(writeMentions.write(_) )
+ writeMentions.close()
+```
 6.	Distribución de URLs
 Se procede de la misma manera que los dos enunciados anteriores, las diferencias son únicamente el nombre del valor en el que se almacenara el resultado y el objeto a extraerse de los datos Json que en este caso es “urls” para obtener así el número de urls que existen en el texto de cada tweet. Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
 ![url](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/urls.png)
