@@ -119,8 +119,28 @@ Así mismo crearemos un archivo temporal con estos datos obtenidos, simplemente 
  writerActiveDaystweet.close()
 ```
 2.	**Número de Tweets y ReTweets por hora**
-Se procede de la misma manera que en el enunciado anterior(Número de Tweets y ReTweets por día), con la diferencia de que la condicion del método “map” se extraerá  el dato de la hora, en vez del dia, es decir, se reemplazara el método “getDayOfMonth “ por “get.time.Hour”. Así mismo debemos crear los archivos temporales tanto para Tweets como Re Tweets como vimos en el caso anterior.
-![twhr](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/twrthora.png)
+Se procede de la misma manera que en el enunciado anterior(Número de Tweets y ReTweets por día), con la diferencia de que la condicion del método ```.map``` se extraerá  el dato de la hora, en vez del día, es decir, se reemplazara el método ```.getDayOfMonth``` por ```.getHour```. Cuyas sentencias tanto para Tweet y Re Tweet queadrían así:
+```scala
+ val countHoursTw = values.filterNot(tw => tw.text.startsWith("RT")).map(tweet => tweet.time.getHour).groupBy(identity)
+    .map({case(k, v) => (k, v.length)})
+```
+```scala
+ val countHoursRtw = values.filter(tweet => tweet.text.startsWith("RT")).map(tweet => tweet.time.getHour).
+    groupBy(identity).map({case(k, v) => (k, v.length)})
+```
+Así mismo debemos crear los archivos temporales tanto para Tweets como Re Tweets como vimos en el caso anterior.
+```scala
+ val outCountHoursTw = java.io.File.createTempFile("countHoursTweet.csv", "csv")
+ val writeCountHoursTw = outCountHoursTw.asCsvWriter[(Int, Int)](rfc.withHeader("Hour", "Count Tweet") )
+ countHoursTw.foreach(writeCountHoursTw.write(_) )
+ writeCountHoursTw.close()
+```
+```scala
+ val outCountHoursRtw = java.io.File.createTempFile("countHoursRetweet.csv", "csv")
+ val writeCountHoursRtw = outCountHoursRtw.asCsvWriter[(Int, Int)](rfc.withHeader("Hour", "Count ReTweet") )
+ countHoursRtw.foreach(writeCountHoursRtw.write(_) )
+ writeCountHoursRtw.close()
+```
 3.	Aplicaciones más utilizadas para publicar Tweets
 Al pedirnos la aplicación más usada de Tweets nos enfocamos en el campo “source” el cual cuenta con la información necesaria entonces aplicamos filterNot para sacar solo los tweets y descartar los Re Tweet aplicamos un map para obtener lo que está dentro de “source” lo cual obtendremos una cadena te texto que cuenta con un link que contiene el nombre de la aplicación usamos la función “Split” que separa una cadena según el carácter que se coloque obtendremos un arreglo que tendrá un link y el nombre de la aplicación con caracteres adicionales como necesitamos solo el nombre nos ubicamos en la ubicación del arreglo y volvemos a realizar otro Split y finalmente tendremos solo en nombre de la aplicación, los agrupamos y realizamos un último map para obtener el nombre de la aplicación y el número de veces que ha sido usada. Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
 ![app](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/app.png)
