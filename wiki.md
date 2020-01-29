@@ -251,37 +251,55 @@ Para realizar este apartado utilizaremos la correlación de Pearson.
 
 Primero debemos generar una estructura de datos conveniente, por medio del método ```.map```, en el cual de cada elemento tweet extraeremos los atributos de "userFollowersCount" y "userFriendsCount" en una tupla en el que cada uno de sus elementos será de tipo Double, la cual debe estar entre paréntesis y separar un elemento de otro por medio de comas; estos datos representan entonces, el número de seguidores y amigos que poseía el usuario al momento de realizar la publicación de cada tweet. Llamaremos a esta lista “tabla”.
 ```scala
- val tabla = values.map({ case tweet => (tweet.userFollowersCount, tweet.userFriendsCount)})
+ val tabla = values.map( tweet => (tweet.userFollowersCount, tweet.userFriendsCount))
 ```
 Para fines prácticos desglosamos el procedimiento de obtención de la correlación en varias funciones.
 
-La función “x” recibirá una lista de tuplas de 2 elementos de tipo Double, a la cual le aplicará un ```.map```, extrayendo el primer elemento de cada tupa y así, retornar una lista de elementos tipo Double; que si le aplicamos a nuestro valor “tabla” solo contendrá a los seguidores. 
+* La función “x” recibirá una lista de tuplas de 2 elementos de tipo Double, a la cual le aplicará un ```.map```, extrayendo el primer elemento de cada tupa y así, retornar una lista de elementos tipo Double; que si le aplicamos a nuestro valor “tabla” solo contendrá a los seguidores. 
 ```scala
  val x = (tabla: List[(Double,Double)]) => tabla.map(x=> x._1)
 ```
-La siguiente función “y” es similar a “x” con la diferencia de que extrae el segundo elemento de cada tupla, que siendo aplicada al valor “tabla” nos devolverá una lista que contendrá solo a los amigos.
+* La siguiente función “y” es similar a “x” con la diferencia de que extrae el segundo elemento de cada tupla, que siendo aplicada al valor “tabla” nos devolverá una lista que contendrá solo a los amigos.
 ```scala
  val y = (tabla: List[(Double,Double)]) => tabla.map(x=> x._2)
 ```
-Definiremos una función “sumxy” que nos permitirá realizar la sumatoria del producto entre cada número de seguidores y amigos que posee un usuario; para ello la función debe recibir como parámetro una lista te tuplas de 2 elementos de tipo Double y aplicaremos un ```.map```, en el que cada elemento 1 de la tupla se multiplique con el elemento 2, formando así una lista de tipo Double para luego aplicarle la función “sum” y así obtener un Double que corresponderá al cálculo correspondiente.
+* Definiremos una función “sumxy” que nos permitirá realizar la sumatoria del producto entre cada número de seguidores y amigos que posee un usuario; para ello la función debe recibir como parámetro una lista te tuplas de 2 elementos de tipo Double y aplicaremos un ```.map```, en el que cada elemento 1 de la tupla se multiplique con el elemento 2, formando así una lista de tipo Double para luego aplicarle la función “sum” y así obtener un Double que corresponderá al cálculo correspondiente.
 ```scala
  val sumxy = (tabla: List[(Double,Double)]) => tabla.map(x=> x._1 * x._2).sum
 ```
-La siguiente función será “media” la cual recibirá como parámetro una lista de tipo Double, a la cual le aplicará un ```.map```, en la que al parámetro le aplicará el método ```.sum``` y ese valor lo dividirá para su tamaño por medio de del método ```.length```. Esta función nos servirá para enviarle la lista de solo los seguidores o amigos y me calcule la media estadística de los datos.
+* La siguiente función será “media” la cual recibirá como parámetro una lista de tipo Double, a la cual le aplicará un ```.map```, en la que al parámetro le aplicará el método ```.sum``` y ese valor lo dividirá para su tamaño por medio de del método ```.length```. Esta función nos servirá para enviarle la lista de solo los seguidores o amigos y me calcule la media estadística de los datos.
 ```scala
  val media = (colum: List[Double])=> colum.sum.toDouble / colum.length
 ```
-Luego crearemos una función para calcular la desviación típica que la llamaremos “desviación”, la cual recibirá como parámetro un lista de tipo Double que llamaremos “colum”, al cual le aplicara la función de raíz cuadrada ```Math.sqrt()```a el resultado de “colum” haciéndole un ```.map``` y aplicándole a cada elemento la función ```Math.pow()```, siendo el primer parámetro cada elemento  de “colum” y el segundo parámetro el 2 ( es decir elevará al cuadrado a cada elemento de “colum”). A este resultado le aplicara el método  ```.sum```y lo dividirá para el tamaño de “colum”. Luego a todo esto le restamos el resultado de la función ```Math.pow()``` teniendo como primer parámetro a “colum” aplicado la función “media” y como segundo parámetro el numero 2 (es decir el cuadrado de la media de “colum”)
+* Crearemos una función para calcular la desviación típica que la llamaremos “desviación”, la cual recibirá como parámetro un lista de tipo Double que llamaremos “colum”, al cual le aplicara la función de raíz cuadrada ```Math.sqrt()```a el resultado de “colum” haciéndole un ```.map``` y aplicándole a cada elemento la función ```Math.pow()```, siendo el primer parámetro cada elemento  de “colum” y el segundo parámetro el 2 ( es decir elevará al cuadrado a cada elemento de “colum”). A este resultado le aplicara el método  ```.sum```y lo dividirá para el tamaño de “colum”. Luego a todo esto le restamos el resultado de la función ```Math.pow()``` teniendo como primer parámetro a “colum” aplicado la función “media” y como segundo parámetro el numero 2 (es decir el cuadrado de la media de “colum”)
 ```scala
  val desviacion = (colum: List[Double]) => Math.sqrt( (colum.map(x => Math.pow(x, 2)).sum / colum.length ) - 
   Math.pow(media(colum), 2) )
 ```
-Luego tendremos la función “covar” la cual calculara la covarianza, esta recibirá como parámetro una lista de tuplas de 2 elementos a la cual le aplicara la función “sumxy” y dividirá para el tamaño del parámetro; y a este valor le restara la multiplicación de la media del parámetro aplicado la función “x” y de la media del parámetro aplicada la función”.
-Como última función definiremos a “cPearson” la cual recibirá como parámetro igualmente una lista de tuplas de 2 elementos, al cual le aplicará la función “covar” y a este valor lo dividirá para la multiplicación de la desviación típica del parámetro aplicada la función “x” y de la desviación típica del parámetro aplicada la función “y”.
+* Luego tendremos la función “covar” la cual calculará la covarianza, ésta recibirá como parámetro una lista de tuplas de 2 elementos a la cual le aplicara el método ```.sumxy``` y lo dividiremos para el tamaño del parámetro; a este valor le restará la multiplicación de la media del parámetro aplicado la función “x” y de la media del parámetro aplicada la función”.
+```scala
+ val covar = (tabla: List[(Double,Double)]) => ( sumxy(tabla).toDouble / tabla.length) - ( media(x(tabla)) * 
+  media(y(tabla)) )
+```
+* Como última función definiremos a “cPearson” la cual recibirá como parámetro igualmente una lista de tuplas de 2 elementos, al cual le aplicará la función “covar” y a este valor lo dividirá para la multiplicación de la desviación típica del parámetro aplicada la función “x” y de la desviación típica del parámetro aplicada la función “y”.
+```scala
+ val cPearson = (tabla: List[(Double, Double)]) => covar(tabla) / ( desviacion(x(tabla)) * desviacion(y(tabla)) )
+```
+
 Ahora, a la función “cPearson” le enviamos nuestro valor llamado “tabla” que definimos en un inicio, y nos calculara el coeficiente de correlación de Pearson.
-Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
-![correlacion](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/corr.png)
-9. El comportamiento de los usuarios. Por cada usuario se debe presentar: la cantidad de seguidores y de amigos, también el número de Tweets y re-tweets.
+```scala
+ cPearson(tabla)
+```
+Finalmente procedemos a crear una nueva estructura, que será casi igual a la de "tabla" pero con sus valores transformados en tipo Int, con el método ```.toInt```, y crearemos un archivo temporal con él.
+```scala
+ val tabla1 = values.map({ case tweet => (tweet.userFollowersCount.toInt, tweet.userFriendsCount.toInt)})
+ val outTabla1 = java.io.File.createTempFile("correlacion.csv", "csv")
+ val writeTabla1 = outTabla1.asCsvWriter[(Int, Int)](rfc.withHeader("Seguidores", "Seguidos") )
+ tabla1.foreach(writeTabla1.write(_))
+ writeTabla1.close()
+```
+
+9. **El comportamiento de los usuarios. Por cada usuario se debe presentar: la cantidad de seguidores y de amigos, también el número de Tweets y re-tweets.**
 Para este resultado empezamos creando un case class, que tendrá 3 parámetros, uno que será el usuario del tweet, otro el texto del tweet y uno que será de tipo booleano; este case class nos servirá más adelante. 
 A continuación, creamos un método llamado “isReTwee” que reciba como parámetro un dato tipo “String”, al cual lo convertiremos en minúsculas con la función “toLowerCase”, y seguido le aplicaremos el método “startsWith” con la condición de que iniciar con “rt”; este método devolverá un dato Booleano, que será “true” si el texto inicia con “rt” es decir que es un retweet, o “false” cuando el texto sea un tweet original. 
 Luego creamos un valor llamado “textclass” que se generará a partir del valor “values”, al cual le aplicaremos un “map” transformándolo al case class definido en la primera sentencia, siendo el primer parámetro “fromUser”, el segundo “text”, y el tercero será “text” pero aplicada la función “isReTweet” el cual nos devolverá un dato Booleano. Seguido de esto, aplicamos el método “groupBy” tomando como parámetro el usuario y el booleano definido en nuestro case class, de esta forma los usuarios se agruparán según tantas veces se repitan junto con su elemento booleano, siendo éste “true” tweets y “false” retweet., y al final procedemos a obtener el tamaño del valor de cada elemento del mapa, que representara el número de tweets o retweets de cada usuario. Entonces la estructura será un mapa, en el cual la clave será una tupla que contenga el nombre del usuario y el booleano que indica si es tweet o retweet, y como valor tendrá el número de veces que se repitió.
