@@ -119,34 +119,81 @@ Así mismo crearemos un archivo temporal con estos datos obtenidos, simplemente 
  writerActiveDaystweet.close()
 ```
 2.	**Número de Tweets y ReTweets por hora**
+
 Se procede de la misma manera que en el enunciado anterior(Número de Tweets y ReTweets por día), con la diferencia de que la condicion del método ```.map``` se extraerá  el dato de la hora, en vez del día, es decir, se reemplazara el método ```.getDayOfMonth``` por ```.getHour```. Cuyas sentencias tanto para Tweet y Re Tweet queadrían así:
+
+Tweet
 ```scala
  val countHoursTw = values.filterNot(tw => tw.text.startsWith("RT")).map(tweet => tweet.time.getHour).groupBy(identity)
     .map({case(k, v) => (k, v.length)})
 ```
+Re Tweet
 ```scala
  val countHoursRtw = values.filter(tweet => tweet.text.startsWith("RT")).map(tweet => tweet.time.getHour).
     groupBy(identity).map({case(k, v) => (k, v.length)})
 ```
-Así mismo debemos crear los archivos temporales tanto para Tweets como Re Tweets como vimos en el caso anterior.
+Así mismo debemos crear los archivos temporales tanto para Tweets como Re Tweets como vimos en el caso anterior:
+
+Tweet
 ```scala
  val outCountHoursTw = java.io.File.createTempFile("countHoursTweet.csv", "csv")
  val writeCountHoursTw = outCountHoursTw.asCsvWriter[(Int, Int)](rfc.withHeader("Hour", "Count Tweet") )
  countHoursTw.foreach(writeCountHoursTw.write(_) )
  writeCountHoursTw.close()
 ```
+Re Tweet
 ```scala
  val outCountHoursRtw = java.io.File.createTempFile("countHoursRetweet.csv", "csv")
  val writeCountHoursRtw = outCountHoursRtw.asCsvWriter[(Int, Int)](rfc.withHeader("Hour", "Count ReTweet") )
  countHoursRtw.foreach(writeCountHoursRtw.write(_) )
  writeCountHoursRtw.close()
 ```
-3.	Aplicaciones más utilizadas para publicar Tweets
-Al pedirnos la aplicación más usada de Tweets nos enfocamos en el campo “source” el cual cuenta con la información necesaria entonces aplicamos filterNot para sacar solo los tweets y descartar los Re Tweet aplicamos un map para obtener lo que está dentro de “source” lo cual obtendremos una cadena te texto que cuenta con un link que contiene el nombre de la aplicación usamos la función “Split” que separa una cadena según el carácter que se coloque obtendremos un arreglo que tendrá un link y el nombre de la aplicación con caracteres adicionales como necesitamos solo el nombre nos ubicamos en la ubicación del arreglo y volvemos a realizar otro Split y finalmente tendremos solo en nombre de la aplicación, los agrupamos y realizamos un último map para obtener el nombre de la aplicación y el número de veces que ha sido usada. Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
-![app](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/app.png)
-4.	Distribución de Hashtags.
-Para resolver este apartado nos centraremos en la última columna de nuestros datos(entitiesStr), pues la información necesaria se encuentra en el Json de cada tweet , para lo cual utilizaremos un método “map”, en el cual  leeremos los datos guardados en “entitiesStr” de nuestro “case class” con el método “ujson.read” para poder navegar en el formato Json, y así extraeremos el objeto “hashtags” que consta en la estructura con el método “obj”, para luego aplicar un “.arr” y tratarlo como un arreglo y poder sacar el tamaño con “.length”; y de esta forma obtener el número de objetos hashtag que posee cada tweet. Seguido de esto aplicaremos un groupBy como en los casos anteriores, y así agruparlos de acuerdo con el número de hashtags que tiene cada tweet en su texto, luego contaremos los elementos de cada agrupamiento mediante un case, todo esto almacenado en un valor, siendo este nuestro resultado. Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
-![](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/hashc.png)
+3.	**Aplicaciones más utilizadas para publicar Tweets**
+
+Al pedirnos la aplicación más usada de Tweets nos enfocamos en el atributo “source” el cual cuenta con la información necesaria, entonces aplicamos ```.filterNot``` para sacar solo los tweets y descartar los Re Tweet, como ya lo hemos hecho anteriormente.
+
+A continuación aplicamos un ```.map``` para obtener los datos que están dentro de “source” de lo cual obtendremos una cadena de texto que representa un link, el cual contiene el nombre de la aplicación. Usamos el método ```.Split()``` que separa una cadena según el carácter que se coloque, por lo tanto obtendremos un arreglo que tendrá un link y el nombre de la aplicación con caracteres adicionales.
+```scala
+ values.filterNot(tweet => tweet.text.startsWith("RT")).
+    map(tweet => tweet.source.split(">"))
+```
+Como necesitamos solo el nombre nos ubicamos en la ubicación del arreglo donde se encuentra el nombre y volvemos a realizar otro Split y así, finalmente tendremos solo en nombre de la aplicación.
+```scala
+ .map(tw=> tw(1).split("<")).map(tw=> tw(0))
+```
+Luego agrupamos y realizamos un último ```.map``` para obtener el nombre de la aplicación y el número de veces que ha sido usada, como ya hemos realizado anteriormente; asignando el resultado a un valor. Quedándonos le sentencia final de la siguiente forma:
+```scala
+ val usingApp = values.filterNot(tweet => tweet.text.startsWith("RT")).
+    map(tweet => tweet.source.split(">")).map(tw=> tw(1).split("<")).map(tw=> tw(0)).
+    groupBy(identity).map({case(k, v) => (k, v.length)})
+```
+Finalmente procedemos a crear un archivo temporal con el resultado, de la misma forma que en los casos anteriores cambiando simplemente los nombres y encabezados.
+```scala
+ val outUsingApp = java.io.File.createTempFile("appUsada.csv", "csv")
+ val writeUsingApp = outUsingApp.asCsvWriter[(String , Int)](rfc.withHeader("Aplicacion", "nro VecesUsada"))
+ usingApp.foreach(writeUsingApp.write(_))
+ writeUsingApp.close()
+```
+4.	**Distribución de Hashtags.**
+
+Para resolver este apartado nos centraremos en la última columna de nuestros datos(entitiesStr), pues la información necesaria se encuentra en el Json de cada tweet.
+
+Para esto utilizaremos un método ```.map```, en el cual  leeremos los datos guardados en “entitiesStr” de nuestro “case class” con el método ```ujson.read()``` para poder navegar en el formato Json, y así extraeremos el objeto “hashtags” que consta en la estructura con el método ```.obj()```, para luego aplicar un ```.arr``` y tratarlo como un arreglo y poder sacar el tamaño con ```.length```; y de esta forma obtener el número de objetos hashtag que posee cada tweet.
+```scala
+ values.map(tweet => ujson.read(tweet.entitiesStr).obj("hashtags").arr.length)
+```
+Seguido de esto aplicaremos un groupBy como en los casos anteriores, y así agruparlos de acuerdo con el número de hashtags que tiene cada tweet en su texto, luego contaremos los elementos de cada agrupamiento mediante un case y todo esto almacenaremos en un valor, siendo este nuestro resultado:
+```scala
+ val hashtag= values.map(tweet => ujson.read(tweet.entitiesStr).obj("hashtags").arr.length).groupBy(identity).
+  map({case (k, v) => (k, v.length)})
+```
+Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
+```scala
+ val out4 = java.io.File.createTempFile("nroHashtag.csv", "csv")
+ val writertag = out4.asCsvWriter[(Int, Int)](rfc.withHeader("nroHashtag", "nroTweets") )
+ hashtag.foreach(writertag.write(_) )
+ writertag.close()
+```
 5.	Distribución de menciones
 Para encontrar la distribución de las menciones en los tweets se procede de la misma forma que el enunciado anterior, puesto que esta información también se encuentra en los datos del Json de cada tweet. El código es muy parecido, con la diferencia de que el objeto a extraerse de los Json no es “hashtags” si no “user_mentions” así extraeríamos el número de menciones que posee cada tweet en su texto. Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
 ![](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/mencionc.png)
