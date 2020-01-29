@@ -1,7 +1,7 @@
 # Documentación
 Para el desarrollo del proyecto se utilizará el entorno [IntelliJ](https://www.jetbrains.com/es-es/idea/) utilizando el lenguaje de programación Scala, en el que hemos trabajado durante el presente ciclo. para el tratamiento de los datos  utilizaremos una librería propia de Scala que es Kantan.
 
-Para ya empezar a trabajar con esta librería, realizamos los importes convenientes de Kantan que se encuentran en la página https://nrinaudo.github.io/kantan.csv/ , y ubicarlos en el archivo con la extensión “.sbt” del proyecto; la cual nos permitirá el análisis y **realización** de nuestro csv. Junto a estas importaciones, en nuestra pestaña del proyecto también debemos hacer las importaciones de Kantan para poder trabajar con él, las cuales son:
+Para ya empezar a trabajar con esta librería, realizamos los importes convenientes de Kantan que se encuentran en la página https://nrinaudo.github.io/kantan.csv/ , y ubicarlos en el archivo con la extensión “.sbt” del proyecto; la cual nos permitirá el análisis y manejo de nuestro csv. Junto a estas importaciones, en nuestra pestaña del proyecto también debemos hacer las importaciones de Kantan para poder trabajar con él, las cuales son:
 + kantan.csv._
 + kantan.csv.ops._ 
 + kantan.csv.generic._
@@ -11,22 +11,114 @@ Además, para realizar todos los procesos requeridos en este proyecto, haremos u
 ```scala
 scala.util.{Try,Success, Failure}, 
 ```
-que nos permitirá realizar el manejo de excepciones gracias al operador Try; java.io.File que nos permitirá la lectura de archivos externos; java.time.localDateTime que nos permitirá trabajar con un tipo de dato especial para las fechas, siendo muy conveniente para nuestro proyecto;  java.time.format.DateTimeFormatter que permitirá definir un formato de tipo localDateTime. **Véase en la ilustración siguiente**.
+El cuál nos permitirá realizar el manejo de excepciones gracias al operador Try
+```scala
+java.io.File
+```
+El cuál nos permitirá la lectura de archivos externos
+```scala
+java.time.localDateTime
+```
+El cuál nos permitirá trabajar con un tipo de dato especial para las fechas, siendo muy conveniente para nuestro proyecto
+```scala
+java.time.format.DateTimeFormatter
+```
+El cuál permitirá definir un formato de tipo localDateTime. 
 
-Al haber realizado las importaciones podemos generar una estructura de datos desde el dataset que se asignó. Realizaran los siguientes:
-* Guardamos la dirección del archivo local en el valor “path2DataFile” como una cadena de texto, para cuando la necesitemos, **no sea** necesario escribir la ruta completa
+## Tratamiento del dataset
+Al haber realizado las importaciones podemos generar una estructura de datos desde el dataset que se asignó. Se realizará lo siguiente:
+* Guardamos la dirección del archivo local en el valor “path2DataFile” como una cadena de texto para utilizarla más adelante
+```scala
+val path2DataFile = "C:\\Users\\Usuario\\Documentos\\ods_1_3.csv"
+```
 * Definimos, gracias a las importaciones, un formato de dato que más adelante utilizaremos, y así poder trabajar con una estructura más simple de manejar. Esta consta de los atributos: día del mes que tendrá 2 dígitos, el número del mes, que igual poseerá 2 dígitos, el año que tendrá 4 dígitos; seguida estará la hora con un formato de horas, minutos y segundos, separados por dos puntos “:” y cada parámetro con 2 dígitos. Esta estructura la llamaremos formatDateTime
-* Definimos nuestro case clase Tweet, el cual cada **clave** será una de las columnas del dataset, y los valores serán los datos de estas. Por conveniencia la mayoría definimos como tipo de dato String, excepto “time” que será del tipo localDateTime y “userFollowersCount” y “userFriendsCount” que sean tipo Double.
+```scala
+val formatDateTime = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
+```
+* Definimos nuestro case clase Tweet, el cual cada atributo será una de las columnas del dataset, y los valores serán los datos de estas. Por conveniencia la mayoría definimos como tipo de dato String, excepto “time” que será del tipo localDateTime y “userFollowersCount” y “userFriendsCount” que sean tipo Double.
+```scala
+case class Tweet(
+                  idStr: String,
+                  fromUser: String,
+                  text: String,
+                  createdAt: String,
+                  time: LocalDateTime,
+                  geoCoordinates: String,
+                  userLang: String,
+                  inReply2UserId: String,
+                  inReply2ScreenName: String,
+                  fromUserId: String,
+                  inReply2StatusId: String,
+                  source: String,
+                  profileImageURL: String,
+                  userFollowersCount: Double,
+                  userFriendsCount: Double,
+                  userLocation: String,
+                  statusURL: String,
+                  entitiesStr: String
+                )
+```
 * Luego le codificaremos el formato que definimos en “formatDateTime” en el tipo de dato “LocalDateTime”.
+```scala
+implicit val decoder : CellDecoder[LocalDateTime] = localDateTimeDecoder(formatDateTime)
+```
 * En la siguiente línea del código leemos el archivo, en el que se nos generará una estructura con objetos de tipo Tweet como lo definimos, que estará dentro de un Right en caso de no presentar errores con los tipos de datos.
+```scala
+val dataSource = new File(path2DataFile).readCsv[List, Tweet](rfc.withHeader)
+```
 * Al final creamos un valor que tendrá una estructura de todos los datos que sean Right, los cuales los obtendremos aplicando un “map” a la estructura creada en la anterior línea, aplicándole un case para extraer solamente los datos de tipo Right.
-
+```scala
+val values = dataSource.collect({ case Right(tweet) => tweet }).toList
+```
+## Desarrollo de los resultados esperados
 Al tener ya una estructura de datos sin errores almacenados en nuestro valor “values”, podemos proceder a obtener los resultados esperados utilizando los conocimientos adquiridos en la materia, aplicándolos a nuestro valor values.
-1.	Número de Tweets y ReTweets por día.
-Empezamos filtrando los datos que son solamente retweets, esto lo hacemos ocupando un método “filter” y bajo la premisa de que todos los retweets empiezan su texto con “RT”, por lo que la condición para el filter será usando el método “startsWith” en el texto, luego procedemos a aplicarle un método “map”, extrayendo solamente los datos de “time” y luego el número del día que fue realizado cada Retweet, esto lo podemos hacer gracias a la estructura que definimos para “time”, pues uno de los parámetros era “dd” que representa el día del mes, y se lo puede extraer con el método “.getDayOfMonth”. Luego pasamos a agrupar a todos los datos que estén repetidos, pues esto nos indicara el número de Retweets que fueron hechos el mismo día, esto lo realizaremos por medio del “groupBy(identity)” el cual los agrupara a cada uno de los valores que sean idénticos y nos da una estructura de tipo Mapa en el cual la clave será el elemento que se repite, y el valor será una lista con cada uno de los elementos repetidos. Por ejemplo, si en el día 10 se escribieron 3 Retweets, el 3 se estará repitiendo tres veces en la lista extraída de “time”, y al aplicar el “groupBy(identity)” agrupara a este valor de la siguiente forma: 10 -> (10, 10,10) puesto que el elemento que se repite es el 10 y las veces que esta repetido son tres. Para contar cuantos Retweets hubo cada día simplemente debemos obtener el tamaño del valor de cada elemento del Mapa, que lo realizaremos con por medio de un case, conservando el nombre de la clave y obteniendo el tamaño del valor de cada clave, lo cual lo haremos aplicando un método “length” a cada uno de los valores. Llegado a este punto ya tenemos los resultados deseados que los guardaremos en el valor “activeDayRetweet”. Teniendo ya este valor procedemos a generar un archivo temporal para realizar las visualizaciones, primero gracias a la librería “java.io.File”, crearemos un archivo temporal mediante la función “createTempFile”, al cual le enviamos como parámetros el nombre que tendrá el archivo y su extensión. Luego a este archivo le definiremos su contenido, el cual será de tuplas de 2 elementos tipo “Int” y tendrá los encabezados “Day” y “Count Re Tweet”, y seguido subiremos los datos de nuestro valor “activeDayRetweet” y al subirse cada uno de ellos cerraremos la escritura de nuestro archivo.
-De la misma manera utilizando las mismas sentencias determinamos los tweets por día, con la única diferencia en el filter, que será reemplazado por un filterNot, para que nos deje con todos los tweets que no son retwets, es decir, que no inician su texto con “RT”. De la misma forma que con los Re Tweet, crearemos un archivo temporal con estos datos obtenidos, simplemente cambiando el nombre del archivo y de los encabezados.
-![tw](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/twrtdya.png)
-2.	Número de Tweets y ReTweets por hora
+1.	**Número de Tweets y ReTweets por día.**
+
+Empezamos filtrando los datos que son solamente retweets, esto lo hacemos ocupando el método  ```.filter ``` 
+y bajo la premisa de que todos los retweets empiezan su texto con “RT”, por lo que la condición será usando el método ```.startsWith()``` en el texto. Almacenando estas sentencias en un valor  nuestro código seria así: 
+```scala
+ val activeDayRetweet = values.filter(tweet => tweet.text.startsWith("RT"))
+```
+Ahora procedemos a aplicarle un método ```.map ```, extrayendo solamente los datos del atributo “time” y el número del día que fue realizado cada Retweet, esto lo podemos hacer gracias a la estructura que definimos para “time”, pues uno de los parámetros era “dd” que representa el día del mes, y se lo puede extraer con el método ```.getDayOfMonth```. Quedando esta parte de la sentencia de la siguiente manera: 
+ ```scala
+ .map(tweet => tweet.getDayOfMonth)
+```
+Luego pasamos a agrupar a todos los datos que estén repetidos, pues esto nos indicara el número de Retweets que fueron hechos el mismo día, esto lo realizaremos por medio del método ```.groupBy()```el cual los agrupara a cada uno de los valores que sean idénticos y nos da una estructura de tipo Mapa en el cual la clave será el elemento que se repite, y el valor será una lista con cada uno de los elementos repetidos. Para contar cuantos Retweets hubo cada día simplemente debemos obtener el tamaño del valor de cada elemento del Mapa, que lo realizaremos con un ```.map``` por medio de un case, conservando el nombre de la clave y obteniendo el tamaño del valor de cada clave, lo cual lo haremos aplicando un método “length” a cada uno de los valores. 
+```scala
+ .groupBy(identity).map({case(k, v) => (k, v.length)})
+```
+Llegado a este punto ya tenemos los resultados deseados, que uniendo todas las sentencias quedaría así:
+```scala
+ val activeDayRetweet = values.filter(tweet => tweet.text.startsWith("RT")).map(tweet => tweet.time.
+    getDayOfMonth).groupBy(identity).map({case(k, v) => (k, v.length)})
+```
+Teniendo ya este valor procedemos a generar un archivo temporal para realizar las visualizaciones:
+* Primero gracias a la librería “java.io.File”, crearemos un archivo temporal mediante la función “createTempFile”, al cual le enviamos como parámetros el nombre que tendrá el archivo y su extensión.
+```scala
+ val outactiveDayRetweet = java.io.File.createTempFile("activedayRetweet.csv", "csv")
+```
+* Luego a este archivo le definiremos su contenido, el cual será de tuplas de 2 elementos tipo “Int” y tendrá los encabezados “Day” y “Count Re Tweet”
+```scala
+ val writerDayRetweet = outactiveDayRetweet.asCsvWriter[(Int, Int)](rfc.withHeader("Day", "Count ReTweet") )
+```
+* Finalmentesubiremos los datos de nuestro valor “activeDayRetweet” y al subirse cada uno de ellos cerraremos la escritura de nuestro archivo.
+```scala
+ activeDayRetweet.foreach(writerDayRetweet.write(_) )
+ writerDayRetweet.close()
+```
+De la misma manera, utilizando las mismas sentencias determinamos los tweets por día, con la única diferencia en el ```.filter```, que será reemplazado por un ```.filterNot```, para que nos deje con todos los tweets originales, es decir, que no inician su texto con “RT”.
+```scala
+ val activeDaystweet = values.filterNot(tweet => tweet.text.startsWith("RT")).map(tweet => tweet.time
+    .getDayOfMonth).groupBy(identity).map({case(k, v) => (k, v.length)})
+```
+Así mismo crearemos un archivo temporal con estos datos obtenidos, simplemente cambiando el nombre del archivo y de los encabezados.
+```scala
+ val outactiveDaystweet = java.io.File.createTempFile("activedaytweet.csv", "csv")
+ val writerActiveDaystweet = outactiveDaystweet.asCsvWriter[(Int, Int)](rfc.withHeader("Day", "Count Tweet") )
+ activeDaystweet.foreach(writerActiveDaystweet.write(_) )
+ writerActiveDaystweet.close()
+```
+2.	**Número de Tweets y ReTweets por hora**
 Se procede de la misma manera que en el enunciado anterior(Número de Tweets y ReTweets por día), con la diferencia de que la condicion del método “map” se extraerá  el dato de la hora, en vez del dia, es decir, se reemplazara el método “getDayOfMonth “ por “get.time.Hour”. Así mismo debemos crear los archivos temporales tanto para Tweets como Re Tweets como vimos en el caso anterior.
 ![twhr](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/twrthora.png)
 3.	Aplicaciones más utilizadas para publicar Tweets
