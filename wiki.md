@@ -245,11 +245,37 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  distribucionMedia.foreach(writeDistribucionMedia.write(_) )
  writeDistribucionMedia.close()
 ```
-8.	¿Existe una correlación entre el número de amigos y la cantidad de seguidores?
-Para realizar este apartado utilizaremos la correlación de Pearson. Primero debemos generar una estructura de datos conveniente, por medio del método map, en el cual de cada elemento tweet extraeremos los números de seguidores y de amigos en una tupla en el que cada uno de sus elementos será de tipo Double, la cual debe estar entre paréntesis y separar un elemento de otro por medio de comas; estos datos representan entonces, el número de seguidores y seguidos que poseía el usuario al momento de realizar la publicación de cada tweet, y llamaremos a esta lista “tabla”. Para fines prácticos desglosamos el procedimiento de obtención de la correlación en varias funciones. La función “x” recibirá una lista de tuplas de 2 elementos de tipo Double, a la cual le aplicará un map, extrayendo el primer elemento de cada tupa y así, retornar una lista de elementos tipo Double; que si le aplicamos a nuestro valor “tabla” solo contendrá a los seguidores. La siguiente función “y” es similar a “x” con la diferencia de que extrae el segundo elemento de cada tupla, que siendo aplicada al valor “tabla” nos devolverá una lista que contendrá solo a los amigos.
-Definiremos una función “sumxy” que nos permitirá realizar un cálculo especifico, que corresponde a la sumatoria del producto entre cada número de seguidores y amigos que posee un usuario; para ello la función debe recibir como parámetro una lista te tuplas de 2 elementos de tipo Double y aplicarle un map en el que cada elemento 1 de la tupla se multiplique con el elemento 2, formando así una lista de tipo Double para luego aplicarle la función “sum” y así obtener un Double que corresponderá al cálculo correspondiente. 
-La siguiente función será “media” la cual recibirá como parámetro una lista de tipo Double, a la cual le aplicará un map, en la que al parámetro le aplicará la función “sum” y ese valor lo dividirá para su tamaño por medio de la función “length”. Esta función nos servirá para enviarle la lista de solo los seguidores o amigos y me calcule la media estadística de los datos.
-Luego crearemos una función para calcular la desviación típica que la llamaremos “desviación”, la cual recibirá como parámetro un lista de tipo Double que llamaremos “colum”, al cual le aplicara la función de raíz cuadrada “Math.sqrt” a el resultado de: “colum” haciéndole un map y aplicándole a cada elemento la función “Math.pow” siendo el primer parámetro cada elemento  de “colum” y el segundo parámetro el 2 ( es decir elevará al cuadrado a cada elemento de “colum”) y a este resultado le aplicara la función “sum” y lo dividirá para el tamaño de “colum”; para luego a todo esto restarle el resultado de la función “Math.pow” teniendo como primer parámetro a “colum” aplicado la función “media” y como segundo parámetro el numero 2 (es decir el cuadrado de la media de “colum”)
+8.	**¿Existe una correlación entre el número de amigos y la cantidad de seguidores?**
+
+Para realizar este apartado utilizaremos la correlación de Pearson. 
+
+Primero debemos generar una estructura de datos conveniente, por medio del método ```.map```, en el cual de cada elemento tweet extraeremos los atributos de "userFollowersCount" y "userFriendsCount" en una tupla en el que cada uno de sus elementos será de tipo Double, la cual debe estar entre paréntesis y separar un elemento de otro por medio de comas; estos datos representan entonces, el número de seguidores y amigos que poseía el usuario al momento de realizar la publicación de cada tweet. Llamaremos a esta lista “tabla”.
+```scala
+ val tabla = values.map({ case tweet => (tweet.userFollowersCount, tweet.userFriendsCount)})
+```
+Para fines prácticos desglosamos el procedimiento de obtención de la correlación en varias funciones.
+
+La función “x” recibirá una lista de tuplas de 2 elementos de tipo Double, a la cual le aplicará un ```.map```, extrayendo el primer elemento de cada tupa y así, retornar una lista de elementos tipo Double; que si le aplicamos a nuestro valor “tabla” solo contendrá a los seguidores. 
+```scala
+ val x = (tabla: List[(Double,Double)]) => tabla.map(x=> x._1)
+```
+La siguiente función “y” es similar a “x” con la diferencia de que extrae el segundo elemento de cada tupla, que siendo aplicada al valor “tabla” nos devolverá una lista que contendrá solo a los amigos.
+```scala
+ val y = (tabla: List[(Double,Double)]) => tabla.map(x=> x._2)
+```
+Definiremos una función “sumxy” que nos permitirá realizar la sumatoria del producto entre cada número de seguidores y amigos que posee un usuario; para ello la función debe recibir como parámetro una lista te tuplas de 2 elementos de tipo Double y aplicaremos un ```.map```, en el que cada elemento 1 de la tupla se multiplique con el elemento 2, formando así una lista de tipo Double para luego aplicarle la función “sum” y así obtener un Double que corresponderá al cálculo correspondiente.
+```scala
+ val sumxy = (tabla: List[(Double,Double)]) => tabla.map(x=> x._1 * x._2).sum
+```
+La siguiente función será “media” la cual recibirá como parámetro una lista de tipo Double, a la cual le aplicará un ```.map```, en la que al parámetro le aplicará el método ```.sum``` y ese valor lo dividirá para su tamaño por medio de del método ```.length```. Esta función nos servirá para enviarle la lista de solo los seguidores o amigos y me calcule la media estadística de los datos.
+```scala
+ val media = (colum: List[Double])=> colum.sum.toDouble / colum.length
+```
+Luego crearemos una función para calcular la desviación típica que la llamaremos “desviación”, la cual recibirá como parámetro un lista de tipo Double que llamaremos “colum”, al cual le aplicara la función de raíz cuadrada ```Math.sqrt()```a el resultado de “colum” haciéndole un ```.map``` y aplicándole a cada elemento la función ```Math.pow()```, siendo el primer parámetro cada elemento  de “colum” y el segundo parámetro el 2 ( es decir elevará al cuadrado a cada elemento de “colum”). A este resultado le aplicara el método  ```.sum```y lo dividirá para el tamaño de “colum”. Luego a todo esto le restamos el resultado de la función ```Math.pow()``` teniendo como primer parámetro a “colum” aplicado la función “media” y como segundo parámetro el numero 2 (es decir el cuadrado de la media de “colum”)
+```scala
+ val desviacion = (colum: List[Double]) => Math.sqrt( (colum.map(x => Math.pow(x, 2)).sum / colum.length ) - 
+  Math.pow(media(colum), 2) )
+```
 Luego tendremos la función “covar” la cual calculara la covarianza, esta recibirá como parámetro una lista de tuplas de 2 elementos a la cual le aplicara la función “sumxy” y dividirá para el tamaño del parámetro; y a este valor le restara la multiplicación de la media del parámetro aplicado la función “x” y de la media del parámetro aplicada la función”.
 Como última función definiremos a “cPearson” la cual recibirá como parámetro igualmente una lista de tuplas de 2 elementos, al cual le aplicará la función “covar” y a este valor lo dividirá para la multiplicación de la desviación típica del parámetro aplicada la función “x” y de la desviación típica del parámetro aplicada la función “y”.
 Ahora, a la función “cPearson” le enviamos nuestro valor llamado “tabla” que definimos en un inicio, y nos calculara el coeficiente de correlación de Pearson.
