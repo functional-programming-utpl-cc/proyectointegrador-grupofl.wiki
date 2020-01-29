@@ -7,7 +7,11 @@ Para ya empezar a trabajar con esta librería, realizamos los importes convenien
 + kantan.csv.generic._
 + kantan.csv.java8.localDateDecoder. 
 
-Además, para realizar todos los procesos requeridos en este proyecto, haremos uso de varias librerías extra, las cuales serán: scala.util.{Try,Success, Failure}, que nos permitirá realizar el manejo de excepciones gracias al operador Try; java.io.File que nos permitirá la lectura de archivos externos; java.time.localDateTime que nos permitirá trabajar con un tipo de dato especial para las fechas, siendo muy conveniente para nuestro proyecto;  java.time.format.DateTimeFormatter que permitirá definir un formato de tipo localDateTime. Véase en la ilustración siguiente.
+Además, para realizar todos los procesos requeridos en este proyecto, haremos uso de varias librerías extra, las cuales serán: 
+```scala
+scala.util.{Try,Success, Failure}, 
+```
+que nos permitirá realizar el manejo de excepciones gracias al operador Try; java.io.File que nos permitirá la lectura de archivos externos; java.time.localDateTime que nos permitirá trabajar con un tipo de dato especial para las fechas, siendo muy conveniente para nuestro proyecto;  java.time.format.DateTimeFormatter que permitirá definir un formato de tipo localDateTime. Véase en la ilustración siguiente.
 Al haber realizado las importaciones podemos generar una estructura de datos desde el dataset que se asignó. Realizaran los siguientes:
 Guardamos la dirección del archivo local en el valor “path2DataFile” como una cadena de texto, para cuando la necesitemos, no sea necesario escribir la ruta completa
 Definimos, gracias a las importaciones, un formato de dato que más adelante utilizaremos, y así poder trabajar con una estructura más simple de manejar. Esta consta de los atributos: día del mes que tendrá 2 dígitos, el número del mes, que igual poseerá 2 dígitos, el año que tendrá 4 dígitos; seguida estará la hora con un formato de horas, minutos y segundos, separados por dos puntos “:” y cada parámetro con 2 dígitos. Esta estructura la llamaremos formatDateTime
