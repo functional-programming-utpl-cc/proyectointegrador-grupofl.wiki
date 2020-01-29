@@ -367,4 +367,16 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
 ```
 10.	**Cuántas veces se ha mencionado a un usuario**
 
-El procedimiento para este caso es, hasta cierto punto, similar a la distribución de menciones; aquí igual utilizamos un “flatMap”, leemos el dato como Json y extraemos el objeto “user-mentions” y le aplicamos un “arr”, pero aquí ya no utilizamos el método “length”, sino en cambio utilizamos un nuevo “map” para realizar otra extracción usando el método “obj” de “text”, el cual representa la cadena escrita en la mención, es decir el usuario mencionado. Ahora si procedemos a agrupar y sacar el número de veces que se repitió cada mención de la misma forma que hemos venido haciendo, es decir aplicando un “groupBy” y un “match”, pero además, para un mejor manejo de los datos, descartaremos aquellos que han sido mencionados menos de 70 veces, pues es un número muy pequeño en referencia a las demás; esto lo realizaremos por medio del método “filter” considerando aquellos valores(el segundo elemento del mapa) que sean mayores a 70. Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
+El procedimiento para este caso es, hasta cierto punto, similar a la distribución de menciones; aquí utilizamos un ```.flatMap``` en lugar de un ```.map``` el cual realiza la función del map y además una de aplanamiento, leemos el dato como Json y extraemos el objeto “user-mentions” y le aplicamos un “arr”, pero aquí ya no utilizamos el método “length”, sino en cambio utilizamos un nuevo ```.map``` para realizar otra extracción usando el método ```.obj``` de “text”, el cual representa la cadena escrita en la mención, es decir el usuario mencionado. Ahora si procedemos a agrupar y sacar el número de veces que se repitió cada mención de la misma forma que hemos venido haciendo, es decir aplicando un ```.groupBy``` y un ```match```, pero además, para un mejor manejo de los datos, descartaremos aquellos que han sido mencionados menos de 70 veces, pues es un número muy pequeño en referencia a las demás; esto lo realizaremos por medio del método ```.filter``` considerando aquellos valores(el segundo elemento del mapa) que sean mayores a 70.
+```scala
+ val userMention = values.flatMap(tweet => ujson.read(tweet.entitiesStr).obj("user_mentions").arr)
+    .map(tw => tw.obj("screen_name").str).groupBy(identity)
+    .map({case (k, v) => (k, v.length)}).filter(_._2 > 70)
+```
+Finalmente procedemos a crear un archivo temporal con el resultado de la misma forma que en los casos anteriores, cambiando simplemente los nombres y encabezados.
+```scala
+val outUserMention = java.io.File.createTempFile("userMention.csv", "csv")
+val writeUserMention = outUserMention.asCsvWriter[(String, Int)](rfc.withHeader("user", "nroMentions") )
+userMention.foreach(writeUserMention.write(_) )
+writeUserMention.close()
+```
