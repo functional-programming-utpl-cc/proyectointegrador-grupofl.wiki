@@ -115,15 +115,33 @@ Teniendo ya este valor procedemos a generar un archivo temporal para realizar la
  writerDayRetweet.close()
 ```
 A partir de este archivo y utilizando Vega Lite procedemos a crear la pagina HTML en WebStorm, para ello definimos nuestro gráfico cuyos datos serán los del archivo, cuya ubicación le asignaremos a "url"
-```scala
- datos : {
+```html
+ data : {
                         "url" : "data / activedayRetweet.csv"
                     }
 ```
-A continuación definimos las proporciones que tendrá nuestro gráfico y el tipo de gráfico que sera de barra("bar") 
+A continuación definimos las proporciones que tendrá nuestro gráfico en ancho y largo, además el tipo de gráfico que sera de barra("bar")
+```html
+                    "width": 930,
+                    "height": 650,
+                    mark: 'bar',
+```
+Ahora procedemos a colocara las configuraciones de nuestro gráfico, es decir lo que colocaremos en las abscisas y las ordenadas. Donde **field** es el nombre de la cabecera, **type** el tipo de dato y **title** el titulo que se mostrara en la gráfica.
+```html
+      encoding: {
+                        x: {
+                            field: 'Day',
+                            type: 'quantitative',
+                            title: 'Dia',
+                        },
+                        y: {
+                            field: 'Count ReTweet',
+                            type: 'quantitative',
+                            title: 'nro Retweet'
+                        }
+```
 
-
- la visualización de los datos obtenidos:
+ La visualización que se genera a partir del código anterior será:
 ![Re Tweets por día](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/retweetdia.png)
 De la misma manera, utilizando las mismas sentencias determinamos los tweets por día, con la única diferencia en el ```.filter```, que será reemplazado por un ```.filterNot```, para que nos deje con todos los tweets originales, es decir, que no inician su texto con “RT”.
 ```scala
@@ -137,6 +155,7 @@ Así mismo crearemos un archivo temporal con estos datos obtenidos, simplemente 
  activeDaystweet.foreach(writerActiveDaystweet.write(_) )
  writerActiveDaystweet.close()
 ```
+Las sentencias que se usan para presentar este gráfico serán las mismas, pero con la diferencia que se debe cambiar la ubicación del archivo , las cabeceras, el tipo y titulo. 
 La visualización de estos datos será:
 ![Tweets por día](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/tweetdia.png)
 **2.	Número de Tweets y ReTweets por hora**
@@ -162,6 +181,7 @@ Tweet
  countHoursTw.foreach(writeCountHoursTw.write(_) )
  writeCountHoursTw.close()
 ```
+Las sentencias que se usan para presentar este gráfico serán las mismas, pero con la diferencia que se debe cambiar la ubicación del archivo , las cabeceras, el tipo y titulo. 
 Su visualización será:
 ![Tweets por hora](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/tweethora.png)
 Re Tweet
@@ -172,6 +192,7 @@ Re Tweet
  writeCountHoursRtw.close()
 ```
 Su visualización será.
+Las sentencias que se usan para presentar este gráfico serán las mismas, pero con la diferencia que se debe cambiar la ubicación del archivo , las cabeceras, el tipo y titulo. 
 ![Re Tweets por hora](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/retweethora.png)
 **3.	Aplicaciones más utilizadas para publicar Tweets**
 
@@ -199,6 +220,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado, de la misma 
  usingApp.foreach(writeUsingApp.write(_))
  writeUsingApp.close()
 ```
+Las sentencias que se usan para presentar este gráfico serán las mismas, pero con la diferencia que se debe cambiar la ubicación del archivo , las cabeceras, el tipo y titulo. 
 Su visualización será:
 ![App más usada](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/retweethora.png)
 **4.	Distribución de Hashtags.**
@@ -219,6 +241,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  hashtag.foreach(writertag.write(_) )
  writertag.close()
 ```
+Las sentencias que se usan para presentar este gráfico serán las mismas, pero con la diferencia que se debe cambiar la ubicación del archivo , las cabeceras, el tipo y titulo. 
 Su visualización será: 
 ![Distribución Hastags](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/distribucionhashtag.png)
 **5.	Distribución de menciones**
@@ -235,6 +258,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  mentions.foreach(writeMentions.write(_) )
  writeMentions.close()
 ```
+Las sentencias que se usan para presentar este gráfico serán las mismas, pero con la diferencia que se debe cambiar la ubicación del archivo , las cabeceras, el tipo y titulo. 
 Su distribución será:
 ![Distribución Menciones](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/mencion.png)
 **6.	Distribución de URLs**
@@ -251,6 +275,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  distribucionUrls.foreach(writeDistribucionUrls.write(_) )
  writeDistribucionUrls.close()
 ```
+Las sentencias que se usan para presentar este gráfico serán las mismas, pero con la diferencia que se debe cambiar la ubicación del archivo , las cabeceras, el tipo y titulo. 
 Su visualización será:
 ![Distribución urls](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/url.png)
 **7.	Distribución de media**
@@ -280,6 +305,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  distribucionMedia.foreach(writeDistribucionMedia.write(_) )
  writeDistribucionMedia.close()
 ```
+Las sentencias que se usan para presentar este gráfico serán las mismas, pero con la diferencia que se debe cambiar la ubicación del archivo , las cabeceras, el tipo y titulo. 
 Su visualización será:
 ![Distribución Media](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/media.png)
 **8.	¿Existe una correlación entre el número de amigos y la cantidad de seguidores?**
@@ -422,5 +448,6 @@ val writeUserMention = outUserMention.asCsvWriter[(String, Int)](rfc.withHeader(
 userMention.foreach(writeUserMention.write(_) )
 writeUserMention.close()
 ```
+Las sentencias que se usan para presentar este gráfico serán las mismas, pero con la diferencia que se debe cambiar la ubicación del archivo , las cabeceras, el tipo y titulo. 
 Su visualización será:
 ![Usuarios Mencionados](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/usuarios10.png)
