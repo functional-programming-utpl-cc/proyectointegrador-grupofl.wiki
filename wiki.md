@@ -114,7 +114,16 @@ Teniendo ya este valor procedemos a generar un archivo temporal para realizar la
  activeDayRetweet.foreach(writerDayRetweet.write(_) )
  writerDayRetweet.close()
 ```
-A partir de este archivo y utilizando Vega Lite generamos la visualización de los datos obtenidos:
+A partir de este archivo y utilizando Vega Lite procedemos a crear la pagina HTML en WebStorm, para ello definimos nuestro gráfico cuyos datos serán los del archivo, cuya ubicación le asignaremos a "url"
+```scala
+ datos : {
+                        "url" : "data / activedayRetweet.csv"
+                    }
+```
+A continuación definimos las proporciones que tendrá nuestro gráfico y el tipo de gráfico que sera de barra("bar") 
+
+
+ la visualización de los datos obtenidos:
 ![Re Tweets por día](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/retweetdia.png)
 De la misma manera, utilizando las mismas sentencias determinamos los tweets por día, con la única diferencia en el ```.filter```, que será reemplazado por un ```.filterNot```, para que nos deje con todos los tweets originales, es decir, que no inician su texto con “RT”.
 ```scala
