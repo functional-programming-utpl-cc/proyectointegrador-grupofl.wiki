@@ -1,5 +1,5 @@
 # Documentación
-Para el desarrollo del proyecto se utilizará el entorno [IntelliJ](https://www.jetbrains.com/es-es/idea/) utilizando el lenguaje de programación Scala, en el que hemos trabajado durante el presente ciclo.En lo que respecta a las visualizaciones crearemos paginas html utilizando WebStrom, el cual es un entorno para JavaScript, y las gráficas estadísticas las realizaremos con Vega-Lite, que es una gramática de alto nivel para gráficos interactivos.
+Para el desarrollo del proyecto se utilizará el entorno [IntelliJ](https://www.jetbrains.com/es-es/idea/) utilizando el lenguaje de programación [Scala](https://www.scala-lang.org/), en el que hemos trabajado durante el presente ciclo.En lo que respecta a las visualizaciones crearemos paginas html utilizando [WebStrom](https://www.jetbrains.com/es-es/webstorm/), el cual es un entorno para JavaScript, y las graficas estadísticas las realizaremos con Vega-Lite, que es una gramática de alto nivel para gráficos interactivos.
 
 El tratamiento de los datos lo realizaremos utilizaremos una librería propia de Scala que es Kantan.
 Para ya empezar a trabajar con esta librería, realizamos los importes convenientes de Kantan que se encuentran en la página https://nrinaudo.github.io/kantan.csv/ , y ubicarlos en el archivo con la extensión “.sbt” del proyecto la cual nos permitirá el análisis y manejo de nuestro csv; en este archivo igualmente debemos realizar la importación:
@@ -73,7 +73,7 @@ implicit val decoder : CellDecoder[LocalDateTime] = localDateTimeDecoder(formatD
 ```scala
 val dataSource = new File(path2DataFile).readCsv[List, Tweet](rfc.withHeader)
 ```
-* Al final creamos un valor que tendrá una estructura de todos los datos que sean Right, los cuales los obtendremos aplicando un “map” a la estructura creada en la anterior línea, por medio de un case para extraer solamente los datos de tipo Right. lo cual nos deja con un case class de **18461** elementos, eliminando **39** ya que teníamos **18500** en el Dataset original
+* Al final creamos un valor que tendrá una estructura de todos los datos que sean Right, los cuales los obtendremos aplicando un “map” a la estructura creada en la anterior línea, aplicándole un case para extraer solamente los datos de tipo Right.
 ```scala
 val values = dataSource.collect({ case Right(tweet) => tweet }).toList
 ```
