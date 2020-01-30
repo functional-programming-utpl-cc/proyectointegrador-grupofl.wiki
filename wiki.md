@@ -72,7 +72,7 @@ val values = dataSource.collect({ case Right(tweet) => tweet }).toList
 ```
 ## Desarrollo de los resultados esperados
 Al tener ya una estructura de datos sin errores almacenados en nuestro valor “values”, podemos proceder a obtener los resultados esperados utilizando los conocimientos adquiridos en la materia, aplicándolos a nuestro valor values.
-1.	**Número de Tweets y ReTweets por día.**
+**1.	Número de Tweets y ReTweets por día.**
 
 Empezamos filtrando los datos que son solamente retweets, esto lo hacemos ocupando el método  ```.filter ``` 
 y bajo la premisa de que todos los retweets empiezan su texto con “RT”, por lo que la condición será usando el método ```.startsWith()``` en el texto. Almacenando estas sentencias en un valor  nuestro código seria así: 
@@ -122,7 +122,7 @@ Así mismo crearemos un archivo temporal con estos datos obtenidos, simplemente 
 ```
 La visualización de estos datos será:
 ![Tweets por día](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/tweetdia.png)
-2.	**Número de Tweets y ReTweets por hora**
+**2.	Número de Tweets y ReTweets por hora**
 
 Se procede de la misma manera que en el enunciado anterior(Número de Tweets y ReTweets por día), con la diferencia de que la condicion del método ```.map``` se extraerá  el dato de la hora, en vez del día, es decir, se reemplazara el método ```.getDayOfMonth``` por ```.getHour```. Cuyas sentencias tanto para Tweet y Re Tweet queadrían así:
 
@@ -156,7 +156,7 @@ Re Tweet
 ```
 Su visualización será.
 ![Re Tweets por hora](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/retweethora.png)
-3.	**Aplicaciones más utilizadas para publicar Tweets**
+**3.	Aplicaciones más utilizadas para publicar Tweets**
 
 Al pedirnos la aplicación más usada de Tweets nos enfocamos en el atributo “source” el cual cuenta con la información necesaria, entonces aplicamos ```.filterNot``` para sacar solo los tweets y descartar los Re Tweet, como ya lo hemos hecho anteriormente.
 
@@ -205,6 +205,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
 Su visualización será: 
 ![Distribución Hastags](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/distribucionhashtag.png)
 5.	**Distribución de menciones**
+
 Para encontrar la distribución de las menciones en los tweets se procede de la misma forma que el enunciado anterior, puesto que esta información también se encuentra en los datos del Json de cada tweet. El código es muy parecido, con la diferencia de que el objeto a extraerse de los Json no es “hashtags” si no “user_mentions” así extraeríamos el número de menciones que posee cada tweet en su texto.
 ```scala
  val mentions = values.map(tweet => ujson.read(tweet.entitiesStr).obj("user_mentions").arr.length).groupBy(identity).
@@ -220,6 +221,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
 Su distribución será:
 ![Distribución Menciones](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/mencion.png)
 6.	**Distribución de URLs**
+
 Se procede de la misma manera que los dos enunciados anteriores, las diferencias son únicamente el nombre del valor en el que se almacenara el resultado y el objeto a extraerse de los datos Json que en este caso es “urls” para obtener así el número de urls que existen en el texto de cada tweet.
 ```scala
  val distribucionUrls = values.map(tweet => ujson.read(tweet.entitiesStr).obj("urls").arr.length).groupBy(identity).
