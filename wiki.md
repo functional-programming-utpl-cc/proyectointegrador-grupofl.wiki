@@ -1,6 +1,7 @@
 # Documentación
-Para el desarrollo del proyecto se utilizará el entorno [IntelliJ](https://www.jetbrains.com/es-es/idea/) utilizando el lenguaje de programación Scala, en el que hemos trabajado durante el presente ciclo. para el tratamiento de los datos  utilizaremos una librería propia de Scala que es Kantan.
+Para el desarrollo del proyecto se utilizará el entorno [IntelliJ](https://www.jetbrains.com/es-es/idea/) utilizando el lenguaje de programación Scala, en el que hemos trabajado durante el presente ciclo.En lo que respecta a las visualizaciones crearemos paginas html utilizando WebStrom, el cual es un entorno para JavaScript, y las graficas estadísticas las realizaremos con Vega-Lite, que es una gramática de alto nivel para gráficos interactivos.
 
+El tratamiento de los datos lo realizaremos utilizaremos una librería propia de Scala que es Kantan.
 Para ya empezar a trabajar con esta librería, realizamos los importes convenientes de Kantan que se encuentran en la página https://nrinaudo.github.io/kantan.csv/ , y ubicarlos en el archivo con la extensión “.sbt” del proyecto; la cual nos permitirá el análisis y manejo de nuestro csv. Junto a estas importaciones, en nuestra pestaña del proyecto también debemos hacer las importaciones de Kantan para poder trabajar con él, las cuales son:
 + kantan.csv._
 + kantan.csv.ops._ 
