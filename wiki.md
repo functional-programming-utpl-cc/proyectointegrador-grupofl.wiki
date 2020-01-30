@@ -73,7 +73,7 @@ implicit val decoder : CellDecoder[LocalDateTime] = localDateTimeDecoder(formatD
 ```scala
 val dataSource = new File(path2DataFile).readCsv[List, Tweet](rfc.withHeader)
 ```
-* Al final creamos un valor que tendrá una estructura de todos los datos que sean Right, los cuales los obtendremos aplicando un “map” a la estructura creada en la anterior línea, aplicándole un case para extraer solamente los datos de tipo Right.
+* Al final creamos un valor que tendrá una estructura de todos los datos que sean Right, los cuales los obtendremos aplicando un “map” a la estructura creada en la anterior línea, por medio de un case para extraer solamente los datos de tipo Right. lo cual nos deja con un case class de **18461** elementos, eliminando **39** ya que teníamos **18500** en el Dataset original
 ```scala
 val values = dataSource.collect({ case Right(tweet) => tweet }).toList
 ```
