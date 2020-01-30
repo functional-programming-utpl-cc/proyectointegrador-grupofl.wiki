@@ -72,6 +72,7 @@ val values = dataSource.collect({ case Right(tweet) => tweet }).toList
 ```
 ## Desarrollo de los resultados esperados
 Al tener ya una estructura de datos sin errores almacenados en nuestro valor “values”, podemos proceder a obtener los resultados esperados utilizando los conocimientos adquiridos en la materia, aplicándolos a nuestro valor values.
+
 **1.	Número de Tweets y ReTweets por día.**
 
 Empezamos filtrando los datos que son solamente retweets, esto lo hacemos ocupando el método  ```.filter ``` 
@@ -184,7 +185,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado, de la misma 
 ```
 Su visualización será:
 ![App más usada](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/retweethora.png)
-4.	**Distribución de Hashtags.**
+**4.	Distribución de Hashtags.**
 
 Para resolver este apartado nos centraremos en la última columna de nuestros datos(entitiesStr), pues la información necesaria se encuentra en el Json de cada tweet.
 
@@ -204,7 +205,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
 ```
 Su visualización será: 
 ![Distribución Hastags](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/distribucionhashtag.png)
-5.	**Distribución de menciones**
+**5.	Distribución de menciones**
 
 Para encontrar la distribución de las menciones en los tweets se procede de la misma forma que el enunciado anterior, puesto que esta información también se encuentra en los datos del Json de cada tweet. El código es muy parecido, con la diferencia de que el objeto a extraerse de los Json no es “hashtags” si no “user_mentions” así extraeríamos el número de menciones que posee cada tweet en su texto.
 ```scala
@@ -220,7 +221,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
 ```
 Su distribución será:
 ![Distribución Menciones](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/mencion.png)
-6.	**Distribución de URLs**
+**6.	Distribución de URLs**
 
 Se procede de la misma manera que los dos enunciados anteriores, las diferencias son únicamente el nombre del valor en el que se almacenara el resultado y el objeto a extraerse de los datos Json que en este caso es “urls” para obtener así el número de urls que existen en el texto de cada tweet.
 ```scala
@@ -236,7 +237,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
 ```
 Su visualización será:
 ![Distribución urls](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/url.png)
-7.	**Distribución de media**
+**7.	Distribución de media**
 
 Para esta distribución en particular se debe proceder de una manera un tanto diferente, pues no todos los datos de cada tweet poseen el objeto “media” que es de nuestro interés ahora. Por tanto, si intentamos trabajar de la forma anterior nos saltaría un error puesto que el objeto “media” que se extraería no existiría en muchos casos, para evitar esto procederemos haciendo un manejo de excepciones.
 
@@ -265,7 +266,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
 ```
 Su visualización será:
 ![Distribución Media](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/media.png)
-8.	**¿Existe una correlación entre el número de amigos y la cantidad de seguidores?**
+**8.	¿Existe una correlación entre el número de amigos y la cantidad de seguidores?**
 
 Para realizar este apartado utilizaremos la correlación de Pearson. 
 
@@ -320,7 +321,7 @@ Finalmente procedemos a crear una nueva estructura, que será casi igual a la de
 ```
 Su visualización será:
 
-9. **El comportamiento de los usuarios. Por cada usuario se debe presentar: la cantidad de seguidores y de amigos, también el número de Tweets y re-tweets.**
+**9. El comportamiento de los usuarios. Por cada usuario se debe presentar: la cantidad de seguidores y de amigos, también el número de Tweets y re-tweets.**
 
 Para este resultado empezamos creando un ```case class```, que tendrá 3 atributos, uno que será el usuario del tweet, otro el texto del tweet y el ultimo será de tipo booleano; este case class nos servirá más adelante. 
 ```scala
@@ -388,7 +389,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
 ```
 Su visualización será:
 ![Comportamiento Usuarios ](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/usuarios.png)
-10.	**Cuántas veces se ha mencionado a un usuario**
+**10.	Cuántas veces se ha mencionado a un usuario**
 
 El procedimiento para este caso es, hasta cierto punto, similar a la distribución de menciones; aquí utilizamos un ```.flatMap``` en lugar de un ```.map``` el cual realiza la función del map y además una de aplanamiento, leemos el dato como Json y extraemos el objeto “user-mentions” y le aplicamos un “arr”, pero aquí ya no utilizamos el método “length”, sino en cambio utilizamos un nuevo ```.map``` para realizar otra extracción usando el método ```.obj``` de “text”, el cual representa la cadena escrita en la mención, es decir el usuario mencionado. Ahora si procedemos a agrupar y sacar el número de veces que se repitió cada mención de la misma forma que hemos venido haciendo, es decir aplicando un ```.groupBy``` y un ```match```, pero además, para un mejor manejo de los datos, descartaremos aquellos que han sido mencionados menos de 70 veces, pues es un número muy pequeño en referencia a las demás; esto lo realizaremos por medio del método ```.filter``` considerando aquellos valores(el segundo elemento del mapa) que sean mayores a 70.
 ```scala
