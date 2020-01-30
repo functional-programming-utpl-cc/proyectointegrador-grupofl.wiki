@@ -327,7 +327,7 @@ Finalmente procedemos a crear una nueva estructura, que será casi igual a la de
  writeTabla1.close()
 ```
 Su visualización será:
-
+![Correlación](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/correlacion.png)
 **9. El comportamiento de los usuarios. Por cada usuario se debe presentar: la cantidad de seguidores y de amigos, también el número de Tweets y re-tweets.**
 
 Para este resultado empezamos creando un ```case class```, que tendrá 3 atributos, uno que será el usuario del tweet, otro el texto del tweet y el ultimo será de tipo booleano; este case class nos servirá más adelante. 
