@@ -107,7 +107,7 @@ Teniendo ya este valor procedemos a generar un archivo temporal para realizar la
  writerDayRetweet.close()
 ```
 A partir de este archivo y utilizando Vega Lite generamos la visualización de los datos obtenidos:
-![Tweets por día](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/rtdia.png)
+![Re Tweets por día](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/retweetdia.png)
 De la misma manera, utilizando las mismas sentencias determinamos los tweets por día, con la única diferencia en el ```.filter```, que será reemplazado por un ```.filterNot```, para que nos deje con todos los tweets originales, es decir, que no inician su texto con “RT”.
 ```scala
  val activeDaystweet = values.filterNot(tweet => tweet.text.startsWith("RT")).map(tweet => tweet.time
@@ -121,7 +121,7 @@ Así mismo crearemos un archivo temporal con estos datos obtenidos, simplemente 
  writerActiveDaystweet.close()
 ```
 La visualización de estos datos será:
-![Retweet por día](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/rtdia1.png) 
+![Tweets por día](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/tweetdia.png)
 2.	**Número de Tweets y ReTweets por hora**
 
 Se procede de la misma manera que en el enunciado anterior(Número de Tweets y ReTweets por día), con la diferencia de que la condicion del método ```.map``` se extraerá  el dato de la hora, en vez del día, es decir, se reemplazara el método ```.getDayOfMonth``` por ```.getHour```. Cuyas sentencias tanto para Tweet y Re Tweet queadrían así:
@@ -146,7 +146,7 @@ Tweet
  writeCountHoursTw.close()
 ```
 Su visualización será:
-![Tweet por hora](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/rthora.png)
+![Tweets por hora](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/tweethora.png)
 Re Tweet
 ```scala
  val outCountHoursRtw = java.io.File.createTempFile("countHoursRetweet.csv", "csv")
@@ -155,7 +155,7 @@ Re Tweet
  writeCountHoursRtw.close()
 ```
 Su visualización será.
-https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/rthora1.png
+![Re Tweets por hora](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/retweethora.png)
 3.	**Aplicaciones más utilizadas para publicar Tweets**
 
 Al pedirnos la aplicación más usada de Tweets nos enfocamos en el atributo “source” el cual cuenta con la información necesaria, entonces aplicamos ```.filterNot``` para sacar solo los tweets y descartar los Re Tweet, como ya lo hemos hecho anteriormente.
@@ -183,7 +183,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado, de la misma 
  writeUsingApp.close()
 ```
 Su visualización será:
-![App más usadas](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/usapp.png)
+![App más usada](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/retweethora.png)
 4.	**Distribución de Hashtags.**
 
 Para resolver este apartado nos centraremos en la última columna de nuestros datos(entitiesStr), pues la información necesaria se encuentra en el Json de cada tweet.
@@ -203,7 +203,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  writertag.close()
 ```
 Su visualización será: 
-![Distribucion de Hashtags](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/hash.png)
+![Distribución Hastags](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/distribucionhashtag.png)
 5.	**Distribución de menciones**
 Para encontrar la distribución de las menciones en los tweets se procede de la misma forma que el enunciado anterior, puesto que esta información también se encuentra en los datos del Json de cada tweet. El código es muy parecido, con la diferencia de que el objeto a extraerse de los Json no es “hashtags” si no “user_mentions” así extraeríamos el número de menciones que posee cada tweet en su texto.
 ```scala
@@ -218,8 +218,8 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  writeMentions.close()
 ```
 Su distribución será:
-![Distribución de Menciones](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/mencion.png)
-6.	Distribución de URLs
+![Distribución Menciones](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/mencion.png)
+6.	**Distribución de URLs**
 Se procede de la misma manera que los dos enunciados anteriores, las diferencias son únicamente el nombre del valor en el que se almacenara el resultado y el objeto a extraerse de los datos Json que en este caso es “urls” para obtener así el número de urls que existen en el texto de cada tweet.
 ```scala
  val distribucionUrls = values.map(tweet => ujson.read(tweet.entitiesStr).obj("urls").arr.length).groupBy(identity).
@@ -233,7 +233,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  writeDistribucionUrls.close()
 ```
 Su visualización será:
-![Distribución de urls](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/url.png)
+![Distribución urls](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/url.png)
 7.	**Distribución de media**
 
 Para esta distribución en particular se debe proceder de una manera un tanto diferente, pues no todos los datos de cada tweet poseen el objeto “media” que es de nuestro interés ahora. Por tanto, si intentamos trabajar de la forma anterior nos saltaría un error puesto que el objeto “media” que se extraería no existiría en muchos casos, para evitar esto procederemos haciendo un manejo de excepciones.
@@ -262,7 +262,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  writeDistribucionMedia.close()
 ```
 Su visualización será:
-![Distribución de Media](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/media.png)
+![Distribución Media](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/media.png)
 8.	**¿Existe una correlación entre el número de amigos y la cantidad de seguidores?**
 
 Para realizar este apartado utilizaremos la correlación de Pearson. 
@@ -385,7 +385,7 @@ Finalmente procedemos a crear un archivo temporal con el resultado de la misma f
  writeUsuarios.close()
 ```
 Su visualización será:
-![Comportamiento Usuarios](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/usuarios.png)
+![Comportamiento Usuarios ](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/usuarios.png)
 10.	**Cuántas veces se ha mencionado a un usuario**
 
 El procedimiento para este caso es, hasta cierto punto, similar a la distribución de menciones; aquí utilizamos un ```.flatMap``` en lugar de un ```.map``` el cual realiza la función del map y además una de aplanamiento, leemos el dato como Json y extraemos el objeto “user-mentions” y le aplicamos un “arr”, pero aquí ya no utilizamos el método “length”, sino en cambio utilizamos un nuevo ```.map``` para realizar otra extracción usando el método ```.obj``` de “text”, el cual representa la cadena escrita en la mención, es decir el usuario mencionado. Ahora si procedemos a agrupar y sacar el número de veces que se repitió cada mención de la misma forma que hemos venido haciendo, es decir aplicando un ```.groupBy``` y un ```match```, pero además, para un mejor manejo de los datos, descartaremos aquellos que han sido mencionados menos de 70 veces, pues es un número muy pequeño en referencia a las demás; esto lo realizaremos por medio del método ```.filter``` considerando aquellos valores(el segundo elemento del mapa) que sean mayores a 70.
@@ -402,4 +402,4 @@ userMention.foreach(writeUserMention.write(_) )
 writeUserMention.close()
 ```
 Su visualización será:
-![Usuarios mas mencionados](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/usuarios10.png)
+![Usuarios Mencionados](https://github.com/functional-programming-utpl-cc/proyectointegrador-grupofl/blob/master/img_vis/usuarios10.png)
