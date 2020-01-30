@@ -1,32 +1,32 @@
 # Documentación
-Para el desarrollo del proyecto se utilizará el entorno [IntelliJ](https://www.jetbrains.com/es-es/idea/) utilizando el lenguaje de programación [Scala](https://www.scala-lang.org/), en el que hemos trabajado durante el presente ciclo.En lo que respecta a las visualizaciones crearemos paginas html utilizando [WebStrom](https://www.jetbrains.com/es-es/webstorm/), el cual es un entorno para JavaScript, y las graficas estadísticas las realizaremos con Vega-Lite, que es una gramática de alto nivel para gráficos interactivos.
+Para el desarrollo del proyecto se debe utilizar el entorno [IntelliJ](https://www.jetbrains.com/es-es/idea/) y el lenguaje de programación [Scala](https://www.scala-lang.org/). En lo que respecta a las visualizaciones se crearán páginas html utilizando [WebStrom](https://www.jetbrains.com/es-es/webstorm/), el cual es un entorno para JavaScript, y las gráficas estadísticas las realizaremos con Vega-Lite, que es una gramática de alto nivel para gráficos interactivos.
 
-El tratamiento de los datos lo realizaremos utilizaremos una librería propia de Scala que es Kantan.
-Para ya empezar a trabajar con esta librería, realizamos los importes convenientes de [Kantan](https://nrinaudo.github.io/kantan.csv/) para ubicarlos en el archivo con la extensión “.sbt” del proyecto la cual nos permitirá el análisis y manejo de nuestro csv; en este archivo igualmente debemos realizar la importación:
+El tratamiento de los datos se realizará utilizando una librería propia de Scala que es Kantan.
+Para ya empezar a trabajar con esta librería, realizamos los importes convenientes de [Kantan](https://nrinaudo.github.io/kantan.csv/) y se ubicarán en el archivo con la extensión “.sbt” del proyecto las cuales nos permitirán el análisis y manejo de nuestro csv; en este archivo igualmente debemos realizar la importación:
 ```scala
  libraryDependencies += "com.lihaoyi" %% "upickle" % "0.9.0"
 ```
 la cual es una biblioteca ligera de serialización JSON, que nos permitirá entender y analizar este formato de archivos.
 
-Junto a estas importaciones, en nuestra pestaña del proyecto también debemos hacer las importaciones de Kantan para poder trabajar con él, las cuales son:
+Junto a estas importaciones, en la pestaña del proyecto también se debe hacer las importaciones de Kantan para poder trabajar con él, las cuales son:
 + kantan.csv._
 + kantan.csv.ops._ 
 + kantan.csv.generic._
 + kantan.csv.java8.localDateDecoder. 
 
-Además, para realizar todos los procesos requeridos en este proyecto, haremos uso de varias librerías extra, las cuales serán: 
+Además, para realizar todos los procesos requeridos en este proyecto, es necesario hacer uso de varias librerías extra, las cuales serán: 
 ```scala
 scala.util.{Try,Success, Failure}, 
 ```
-El cuál nos permitirá realizar el manejo de excepciones gracias al operador Try
+El cuál permitirá realizar el manejo de excepciones gracias al operador Try
 ```scala
 java.io.File
 ```
-El cuál nos permitirá la lectura de archivos externos
+El cuál permitirá la lectura de archivos externos
 ```scala
 java.time.localDateTime
 ```
-El cuál nos permitirá trabajar con un tipo de dato especial para las fechas, siendo muy conveniente para nuestro proyecto
+El cuál permitirá trabajar con un tipo de dato especial para las fechas, siendo muy conveniente para el proyecto
 ```scala
 java.time.format.DateTimeFormatter
 ```
@@ -87,7 +87,7 @@ y bajo la premisa de que todos los retweets empiezan su texto con “RT”, por 
 ```scala
  val activeDayRetweet = values.filter(tweet => tweet.text.startsWith("RT"))
 ```
-Ahora procedemos a aplicarle un método ```.map ```, extrayendo solamente los datos del atributo “time” y el número del día que fue realizado cada Retweet, esto lo podemos hacer gracias a la estructura que definimos para “time”, pues uno de los parámetros era “dd” que representa el día del mes, y se lo puede extraer con el método ```.getDayOfMonth```. Quedando esta parte de la sentencia de la siguiente manera: 
+Ahora procedemos a aplicar un método ```.map ```, extrayendo solamente los datos del atributo “time” y el número del día que fue realizado cada Retweet, esto lo podemos hacer gracias a la estructura que definimos para “time”, pues uno de los parámetros era “dd” que representa el día del mes, y se lo puede extraer con el método ```.getDayOfMonth```. Quedando esta parte de la sentencia de la siguiente manera: 
  ```scala
  .map(tweet => tweet.getDayOfMonth)
 ```
